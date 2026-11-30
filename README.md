@@ -107,6 +107,7 @@ starring the repository help just as much. Thank you! 💚
   automatic backups.
 - **Mod management (launcher):** import RomFS LayeredFS mod folders or zips and NookKit JSON patch mods, toggle them
   on or off, reorder priority, rename, open a mod's folder, or delete it (ExeFS / Skyline plugins are not loaded).
+- **Luau mods:** scripts that hook the game and draw windows ([modkit](modkit/README.md)), imported in the launcher.
 - **NookKit JSON patch mods:** Message, Bcsv and Pack patches are applied to the game's files in memory when it
   starts; the files on disk are never changed.
 - **All 14 game languages**, plus Brazilian Portuguese through a fan translation you install yourself, loaded as a
@@ -605,6 +606,9 @@ in `mods/<name>/romfs/NookKit/{Message,Bcsv,Pack}/`. When the game mounts its Ro
 the enabled mods and applies them in memory (MSBT text, BCSV rows, BYML files in SARC packs, recompressing with
 zstd as needed); the game files on disk are never modified. Patches from a mod higher in the list win over a lower
 one.
+
+**Luau mods** ([modkit](modkit/README.md)) are a folder or zip with a `main.luau`: its `.luau` files and `romfs/` are
+imported. A script can do anything the game can, its saves included, so it stays off until you turn it on.
 
 **No ResourceSizeTable needed** (3.0.3): when the game loads a mod's file, its size is worked out from the file itself
 in memory (`games/acnh/resource_sizes.cpp`). A table that a mod brings is ignored.
