@@ -603,8 +603,11 @@ replacing whole files. The launcher imports them in any of these layouts: an Atm
 out), a bare `NookKit/` folder, a folder or zip of loose `.json` patches, or a single `.json` file. They are stored
 in `mods/<name>/romfs/NookKit/{Message,Bcsv,Pack}/`. When the game mounts its RomFS, ACNHRecomp reads the patches of
 the enabled mods and applies them in memory (MSBT text, BCSV rows, BYML files in SARC packs, recompressing with
-zstd and raising the ResourceSizeTable as needed); the game files on disk are never modified. Patches from a mod
-higher in the list win over a lower one.
+zstd as needed); the game files on disk are never modified. Patches from a mod higher in the list win over a lower
+one.
+
+**No ResourceSizeTable needed** (3.0.3): when the game loads a mod's file, its size is worked out from the file itself
+in memory (`games/acnh/resource_sizes.cpp`). A table that a mod brings is ignored.
 
 From a **source checkout**, you can still install with setup:
 

@@ -216,6 +216,16 @@ const std::vector<fs::path>& mod_roots() {
     return roots;
 }
 
+// The enabled mods' file of a RomFS path; empty when none has it. Never a ResourceSizeTable: one mod's knows nothing of
+// the others' files (games/acnh/resource_sizes.cpp).
+fs::path layered_file(const std::string& relative_to_romfs) {
+    if (relative_to_romfs == "System/Resource/ResourceSizeTable.srsizetable") return {};
+    std::error_code ec;
+    for (const fs::path& root : mod_roots())
+        if (fs::path p = root / fs::u8path(relative_to_romfs); fs::is_regular_file(p, ec)) return p;
+    return {};
+}
+
 // The RomFS with the update applied, loose: <data root>/romfs (a game folder prepared in place, or by
 // ACNHRecomp-Importer) or
 // <data root>/extract/romfs (a setup's data folder).
@@ -240,13 +250,8 @@ fs::path resolve(const std::string& guest) {
     // The button icons of the chosen controller style (glyphs.cpp: a redrawn copy of the game's icon font).
     if (it->second == romfs && !rest.empty())
         if (std::string g = glyph_override(rest); !g.empty()) return fs::u8path(g);
-    if (!mod_roots().empty() && it->second == romfs && !rest.empty()) {
-        std::error_code ec;
-        for (const fs::path& root : mod_roots()) {
-            fs::path p = root / fs::u8path(rest);
-            if (fs::is_regular_file(p, ec)) return p;
-        }
-    }
+    if (it->second == romfs && !rest.empty())
+        if (fs::path p = layered_file(rest); !p.empty()) return p;
     return it->second / fs::u8path(rest);
 }
 
@@ -952,30 +957,38 @@ std::vector<std::string> romfs_mod_roots() {
     return v;
 }
 
-std::string read_game_file(const std::string& relative_to_romfs) {
-    std::string s;
-    fs::path p = romfs_root() / fs::u8path(relative_to_romfs);
-    std::error_code ec;
-    for (const fs::path& root : mod_roots())  // LayeredFS, as resolve()
-        if (fs::is_regular_file(root / fs::u8path(relative_to_romfs), ec)) {
-            p = root / fs::u8path(relative_to_romfs);
-            break;
-        }
-    std::string rel;
-    if (const Pak* k = in_pak(p, rel)) {
-        auto it = k->files.find(rel);
-        if (it == k->files.end()) return {};
-        s.resize(size_t(it->second.second));
-        s.resize(size_t(plat::read_at(k->f, it->second.first, s.data(), s.size())));
-        return s;
-    }
+static std::string read_host_file(const fs::path& p) {
     FILE* f = plat::fopen_utf8(utf8(p), "rb");
     if (!f) return {};
+    std::string s;
     char buf[65536];
     size_t n;
     while ((n = std::fread(buf, 1, sizeof buf, f)) > 0) s.append(buf, n);
     std::fclose(f);
     return s;
+}
+
+std::string read_game_file(const std::string& relative_to_romfs) {
+    fs::path p = layered_file(relative_to_romfs);
+    if (p.empty()) p = romfs_root() / fs::u8path(relative_to_romfs);
+    std::string rel;
+    if (const Pak* k = in_pak(p, rel)) {
+        auto it = k->files.find(rel);
+        if (it == k->files.end()) return {};
+        std::string s(size_t(it->second.second), '\0');
+        s.resize(size_t(plat::read_at(k->f, it->second.first, s.data(), s.size())));
+        return s;
+    }
+    return read_host_file(p);
+}
+
+std::string read_mod_file(const std::string& relative_to_romfs) {
+    {
+        std::lock_guard lk(g_fs);
+        if (auto it = g_virtual.find(virtual_key(fs::u8path(relative_to_romfs))); it != g_virtual.end()) return it->second;
+    }
+    const fs::path p = layered_file(relative_to_romfs);
+    return p.empty() ? std::string() : read_host_file(p);
 }
 
 }  // namespace nx
