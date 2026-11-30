@@ -43,6 +43,7 @@ struct ModuleInfo {
     size_t init_count;
     const uint64_t* fini_array;
     size_t fini_count;
+    uint8_t* hooked;  // one per function of funcs: nx_detour is called first (loader.cpp, set_detour)
 };
 
 constexpr uint32_t R_AARCH64_ABS64 = 257;

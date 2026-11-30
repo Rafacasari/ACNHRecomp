@@ -610,6 +610,19 @@ else()
     target_sources(${NX_GAME} PRIVATE runtime/src/ui/ui_stub.cpp)
 endif()
 target_sources(${NX_GAME} PRIVATE runtime/src/saves.cpp)
+
+# Luau mods (modkit/README.md): runtime/src/mods.cpp is modkit's host here.
+add_subdirectory(modkit)
+target_sources(${NX_GAME} PRIVATE runtime/src/mods.cpp)
+target_link_libraries(${NX_GAME} PRIVATE modkit)
+if(NX_GAME STREQUAL "acnh")
+    modkit_embed(${NX_GAME} modkit_libs.h "struct=${CMAKE_SOURCE_DIR}/modkit/lib/struct.luau"
+        "acnh=${CMAKE_SOURCE_DIR}/modkit/games/acnh/acnh.luau"
+        "acnh/ui=${CMAKE_SOURCE_DIR}/modkit/games/acnh/ui.luau"
+        "acnh/tables=${CMAKE_SOURCE_DIR}/modkit/games/acnh/tables.luau"
+        "acnh/types-3.0.3=${CMAKE_SOURCE_DIR}/modkit/games/acnh/types-3.0.3.luau")
+endif()
+
 target_link_libraries(${NX_GAME} PRIVATE nx_save_storage)
 target_sources(${NX_GAME} PRIVATE runtime/src/hle_olsc.cpp)  # the Island Backup, kept with the saves (saves.cpp)
 
