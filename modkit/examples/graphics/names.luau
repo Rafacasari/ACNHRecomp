@@ -1,0 +1,48 @@
+-- Names of lists, objects and parameters: the files only have their CRC32. Those main of 3.0.3 hashes
+local names = {}
+for name in string.gmatch([[
+0 1 10 11 12 13 14 15 16 17 18 19 2 20 21 3 4 5 6 7 8 9 AmbientLight AutoExposure BacksideColor BlendRateDown
+BlendRateUp BloomObj Color Damp DepthOfFieldObj DiffuseColor Direction DirectionalLight DirectionalLight0
+DirectionalLight1 DirectionalLight2 End ExposureMid Fog Fog0 GroundColor HemisphereLight HemisphereLight0 Intensity
+IsEnable Projector Projector0 RangeMax RangeMin SkyColor SpecularColor Start VertexOffsetX VertexOffsetY
+VertexScaleX VertexScaleY ViewCoordinate alchemy_bias alchemy_density alchemy_detection_intensity
+alchemy_max_radius alchemy_radius alchemy_sample_pair_num align anim_rot_speed anim_swing_amp anim_swing_cyc_x
+anim_swing_cyc_y anim_trans_vel antialias_type ao_far arg aspect bias_rotate bias_scale bias_trans blend_type bloom
+blur_kernel blur_num blur_type brightness calc_type clamped_luminance color color1 color2 color3 color4
+color_correction color_ctrl_depth config convert_parts_array copy_map cubemap_mgr cubemap_unit cubemap_unit_0
+cubemap_unit_1 cubemap_unit_2 cubemap_unit_3 cubemap_unit_4 cubemap_unit_5 cubemap_unit_6 cubemap_unit_7
+cubemap_unit_8 cubemap_unit_9 curve0 curve1 curve2 curve3 data0 data1 data10 data11 data2 data3 data4 data5 data6
+data7 data8 data9 data_index0 data_index1 data_index10 data_index11 data_index2 data_index3 data_index4 data_index5
+data_index6 data_index7 data_index8 data_index9 density density_drc depth_blur depth_blur_add depth_mask_func
+depth_mask_reference depth_offset depth_offset_end depth_offset_start depth_offset_value depth_offset_value_start
+depth_shadow_parameter_0 dir dist_attn distance dof dof_far_max doftype edit_type effect emission_intensity enable
+enable_clamped_luminance enable_color_control enable_color_reverse enable_depth_clamp enable_depth_offset
+enable_dof_far_max enable_indirect_from_full enable_luminance_offset enable_mip0 enable_mip1 enable_old_calc
+enable_reduce_draw enable_vignetting_2_shape enable_vignetting_blur enable_vignetting_color end env_obj_ref_array
+ex_iteration ex_type expand ext far far_enable far_end far_mul_color far_start file filter_aa finalblend
+finalgather fovy fxaa_detect_edge_qa fxaa_fetcht_qa fxaa_reprojection fxaa_reprojection_move_limit gamma
+gaussian_repetition_num group hdr_enable height hue illuminantinfo_0 illuminantinfo_1 indirect_depth_cancelenable
+indirect_enable indirect_scale indirect_tex_rotate indirect_tex_scale indirect_tex_trans intensity intensity0
+intensity1 intensity10 intensity11 intensity12 intensity13 intensity14 intensity15 intensity16 intensity17
+intensity18 intensity19 intensity2 intensity20 intensity21 intensity22 intensity23 intensity24 intensity25
+intensity26 intensity27 intensity28 intensity29 intensity3 intensity30 intensity31 intensity4 intensity5 intensity6
+intensity7 intensity8 intensity9 is_enable level light_name light_pre_pass_diffuse_intensity
+light_pre_pass_specular_intensity light_type lighting_hint luminance_intensity lut_name lut_param mAperture
+mEnableNearCoc mFNumber mFocalDistance mFocalRange mMaxCoCSize mQuality mapping_type max_span mii_hair_light_name
+mii_hair_light_ss_name mip_blur_num model_scene_light name name0 name1 name10 name11 name12 name13 name14 name15
+name16 name17 name18 name19 name2 name20 name21 name22 name23 name24 name25 name26 name27 name28 name29 name3
+name30 name31 name4 name5 name6 name7 name8 name9 near near_enable old_param_tag order_toycam_hsb param param0
+param1 param10 param11 param12 param13 param14 param15 param16 param17 param18 param19 param2 param20 param21
+param22 param23 param24 param25 param26 param27 param28 param29 param3 param30 param31 param32 param33 param34
+param35 param36 param37 param38 param39 param4 param5 param6 param7 param8 param9 param_index param_root parent_map
+parts position pow pow_mip_max pref priority proj_name proj_type projection_shadow_0 projection_shadow_1 quality
+radius range refer refer_entity refer_tex rendering_repetition_num repeat rim_angle rim_effect rim_enable
+rim_light_ref rim_pow rim_width sample_pair_num saturate_min saturation scale scale_reduce set_array setting
+signature span_minimum span_multiply ssao_parameter ssao_type start static_depth_shadow_parameter subpix_param
+threshhold threshhold_balance threshold_range tool toycam_brightness toycam_contrast toycam_enable toycam_level1
+toycam_level2 toycam_mul_color toycam_saturation1 toycam_saturation2 trans type use_density_drc variable_dist_min
+view_at view_pos view_up vignetting_blend vignetting_blur vignetting_color vignetting_shape_0 vignetting_shape_1
+]], "%S+") do
+    table.insert(names, name)
+end
+return names
