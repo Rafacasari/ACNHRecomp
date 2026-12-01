@@ -355,7 +355,7 @@ void link_stop() {
     g_stopping = false;
 }
 
-int link_scan(ldn::NetworkInfo* out, int max, const uint8_t* filter) {
+int link_scan(ldn::NetworkInfo* out, int max, const ldn::ScanFilter& filter) {
     if (!udp_open()) return 0;
     {
         std::lock_guard lk(g_found_lock);
@@ -409,8 +409,9 @@ int link_scan(ldn::NetworkInfo* out, int max, const uint8_t* filter) {
             bool seen = false;  // its answer to another round, or to the broadcast
             for (size_t j = 0; j < i; j++) seen |= !std::memcmp(g_found[j].info.common.bssid, f.info.common.bssid, 6);
             if (seen) continue;
-            // Not another game's (the filter starts with the local communication id), not nonsense
-            const bool ours = !std::memcmp(&f.info.network_id.intent_id.local_communication_id, filter, 8) &&
+            // Not another game's, not nonsense
+            const bool ours = f.info.network_id.intent_id.local_communication_id ==
+                                  filter.intent_id.local_communication_id &&
                               ldn_info_valid(f.info);
             answers += (answers.empty() ? "" : ", ") + addr_text(ipv4(f.from, f.port));
             answers += ours ? " \"" + ldn_island_name(f.info) + "\"" : " (another game's)";

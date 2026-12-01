@@ -24,6 +24,12 @@ struct PollFd {
 };
 static_assert(sizeof(PollFd) == 0x8);
 
+struct Linger {
+    int32_t on;
+    int32_t seconds;
+};
+static_assert(sizeof(Linger) == 0x8);
+
 // POSIX's addrinfo and nn::socket::AddrInfo, which differ in the order of two pointers: the game reads the address at
 // +0x20 of the one (main+e1640) and at +0x18 of the other (main+1270b0), so both hold it.
 struct AddrInfo {

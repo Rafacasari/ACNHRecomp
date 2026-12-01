@@ -26,6 +26,7 @@
 #include "kernel.h"
 #include "ldn_net.h"
 #include "online_diag.h"
+#include "types/clock.h"
 
 namespace nx {
 
@@ -441,10 +442,10 @@ void SetSockOpt_(CPU& c) {
         uint32_t v;
         std::memcpy(&v, val, 4);
         s->nonblock = v != 0;
-    } else if (level == kSolSocket && name == kSoRcvTimeo && len >= 16) {
-        uint64_t t[2];
-        std::memcpy(t, val, 16);
-        s->rcv_timeout_ms = uint32_t(t[0] * 1000 + t[1] / 1000);
+    } else if (level == kSolSocket && name == kSoRcvTimeo && len >= sizeof(TimeVal)) {
+        TimeVal t;
+        std::memcpy(&t, val, sizeof t);
+        s->rcv_timeout_ms = uint32_t(uint64_t(t.seconds) * 1000 + uint64_t(t.microseconds) / 1000);
     } else {
         log("vsock: SetSockOpt(%d, level %#x, name %#x, len %llu) accepted", int(c.x[0]), level, name,
             (unsigned long long)len);

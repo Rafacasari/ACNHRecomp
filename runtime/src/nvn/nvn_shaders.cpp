@@ -12,6 +12,8 @@
 #include <cstdio>
 #include <cstring>
 
+#include "../types/nvn.h"  // the standalone tests have this folder only
+
 #ifndef NX_SHADERS_STANDALONE
 #include <memory>
 #include <mutex>
@@ -31,12 +33,6 @@ namespace nx::nvn {
 namespace {
 
 inline uint32_t rol(uint32_t x, int n) { return (x << n) | (x >> (32 - n)); }
-
-inline uint32_t rd32(const uint8_t* p) {
-    uint32_t v;
-    std::memcpy(&v, p, 4);  // little-endian host (arm64, x86-64), like the Switch
-    return v;
-}
 
 }  // namespace
 
@@ -104,16 +100,17 @@ std::string shader_hash(const uint8_t* code, uint32_t size) { return sha1_hex(co
 // ---- control section ------------------------------------------------------------------------------------------------
 
 ShaderControl read_control(const uint8_t* control) {
-    ShaderControl c;
-    c.valid = rd32(control) == kShaderControlMagic;
-    c.program_size = rd32(control + 0x6f8);
-    c.const_size = rd32(control + 0x6fc);
-    c.const_offset = rd32(control + 0x700);
-    c.code_size = rd32(control + 0x704);
-    c.program_start = rd32(control + 0x708);
-    for (int i = 0; i < 3; i++) c.local_size[i] = rd32(control + 0x748 + 4 * i);
-    c.shared_size = rd32(control + 0x754);
-    return c;
+    const auto& s = *reinterpret_cast<const ShaderControlSection*>(control);
+    return {
+        .valid = s.magic == kShaderControlMagic,
+        .program_size = s.program_size,
+        .const_size = s.const_size,
+        .const_offset = s.const_offset,
+        .code_size = s.code_size,
+        .program_start = s.program_start,
+        .local_size = {s.local_size[0], s.local_size[1], s.local_size[2]},
+        .shared_size = s.shared_size,
+    };
 }
 
 // ---- support buffer -------------------------------------------------------------------------------------------------
@@ -339,7 +336,7 @@ const ShaderInfo* shader_for(uint64_t code_host, uint64_t control) {
     ShaderControl c = read_control(ctrl);
     if (!c.valid || c.code_size == 0 || c.code_size > 16u << 20) {
         log("nvn: shader control %llx: bad section (magic %08x, code size %#x)", (unsigned long long)control,
-            rd32(ctrl), c.code_size);
+            as<ShaderControlSection>(control)->magic, c.code_size);
         return nullptr;
     }
     auto* code = reinterpret_cast<const uint8_t*>(code_host);

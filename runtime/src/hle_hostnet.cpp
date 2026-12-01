@@ -26,6 +26,7 @@
 
 #include "hle_ldn.h"
 #include "kernel.h"
+#include "types/clock.h"
 
 namespace nx {
 
@@ -380,19 +381,20 @@ int map_option(int level, int name) {
 }
 
 void set_timeout_option(Host& h, int name, const uint8_t* val, uint64_t len) {
-    if (len < 16) return;
-    int64_t t[2];
-    std::memcpy(t, val, 16);  // timeval {s64 sec, s64 usec}
+    TimeVal t;
+    if (len < sizeof t) return;
+    std::memcpy(&t, val, sizeof t);
     if (h.type == kSockDgram) {
-        const int64_t us = std::clamp<int64_t>(t[0], 0, 1'000'000'000) * 1'000'000 + std::clamp<int64_t>(t[1], 0, 999'999);
+        const int64_t us = std::clamp<int64_t>(t.seconds, 0, 1'000'000'000) * 1'000'000 +
+                           std::clamp<int64_t>(t.microseconds, 0, 999'999);
         (name == kSoRcvTimeo ? h.rcv_us : h.snd_us) = us;
         return;
     }
     const int opt = name == kSoRcvTimeo ? SO_RCVTIMEO : SO_SNDTIMEO;
 #ifdef _WIN32
-    const DWORD v = DWORD(t[0] * 1000 + (t[1] + 999) / 1000);  // rounded up: 0 would be no timeout
+    const DWORD v = DWORD(t.seconds * 1000 + (t.microseconds + 999) / 1000);  // rounded up: 0 would be no timeout
 #else
-    const timeval v{time_t(t[0]), suseconds_t(t[1])};
+    const timeval v{time_t(t.seconds), suseconds_t(t.microseconds)};
 #endif
     setsockopt(h.s, SOL_SOCKET, opt, reinterpret_cast<const char*>(&v), sizeof v);
 }
@@ -879,12 +881,12 @@ void hostnet_SetSockOpt(CPU& c) {
         set_timeout_option(*h, name, val, len);
         return ret(c, 0);
     }
-    if (level == kSolSocket && name == kSoLinger && len >= 8) {
-        int32_t v[2];
-        std::memcpy(v, val, 8);
+    if (level == kSolSocket && name == kSoLinger && len >= sizeof(Linger)) {
+        Linger v;
+        std::memcpy(&v, val, sizeof v);
         linger l{};
-        l.l_onoff = decltype(l.l_onoff)(v[0]);
-        l.l_linger = decltype(l.l_linger)(v[1]);
+        l.l_onoff = decltype(l.l_onoff)(v.on);
+        l.l_linger = decltype(l.l_linger)(v.seconds);
         setsockopt(h->s, SOL_SOCKET, SO_LINGER, reinterpret_cast<const char*>(&l), sizeof l);
         return ret(c, 0);
     }

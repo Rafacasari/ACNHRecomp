@@ -27,7 +27,7 @@ void vsock_reset();  // the session is over: no socket stays open for the next o
 void link_host_start();
 void link_stop();           // host or station: every connection ends (no lock of hle_ldn.cpp held)
 void link_push_info();      // host: the NetworkInfo to every station
-int link_scan(ldn::NetworkInfo* out, int max, const uint8_t* filter);  // hosts nearby: how many
+int link_scan(ldn::NetworkInfo* out, int max, const ldn::ScanFilter& filter);  // hosts nearby: how many
 // Joins the host of the scanned network with this BSSID, as this node (its address filled in here): the node it got,
 // and the NetworkInfo; -1 on failure.
 int link_join(const uint8_t* bssid, ldn::NodeInfo* node, ldn::NetworkInfo* info);

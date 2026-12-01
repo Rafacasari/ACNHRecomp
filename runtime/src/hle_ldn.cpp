@@ -340,9 +340,10 @@ void SetStationAcceptPolicy(CPU& c) {
 // Scan(NetworkInfo* out, int* count, int buffer count, const ScanFilter&, int channel): the hosts ldn_link.cpp finds.
 void Scan(CPU& c) {
     log("ldn: %s(out %#llx, count %#llx, max %d, filter %s, channel %d)", hle_current_name(), (unsigned long long)c.x[0],
-        (unsigned long long)c.x[1], int(c.x[2]), hex(reinterpret_cast<void*>(c.x[3]), 0x60).c_str(), int(c.x[4]));
-    const int found = c.x[0] && c.x[3] ? link_scan(as<ldn::NetworkInfo>(c.x[0]), int(c.x[2]), as<const uint8_t>(c.x[3]))
-                                       : 0;
+        (unsigned long long)c.x[1], int(c.x[2]), hex(reinterpret_cast<void*>(c.x[3]), sizeof(ldn::ScanFilter)).c_str(),
+        int(c.x[4]));
+    const int found =
+        c.x[0] && c.x[3] ? link_scan(as<ldn::NetworkInfo>(c.x[0]), int(c.x[2]), *as<const ldn::ScanFilter>(c.x[3])) : 0;
     if (found) log("ldn: Scan found %d", found);
     if (c.x[1]) *reinterpret_cast<int32_t*>(c.x[1]) = found;
     c.x[0] = kOk;

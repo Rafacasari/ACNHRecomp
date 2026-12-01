@@ -32,4 +32,29 @@ struct MappingRequest {
 };
 static_assert(sizeof(MappingRequest) == 0x28);
 
+// What ReportCounter has the GPU write
+struct CounterData {
+    uint64_t counter;
+    uint64_t timestamp;
+};
+static_assert(sizeof(CounterData) == 0x10);
+
+// ShaderData::control, as far as it is read
+struct ShaderControlSection {
+    uint32_t magic;  // 0x98761234
+    uint8_t _unk_4[0x6f4];
+    uint32_t program_size;
+    uint32_t const_size;
+    uint32_t const_offset;
+    uint32_t code_size;
+    uint32_t program_start;
+    uint8_t _unk_70c[0x3c];
+    uint32_t local_size[3];
+    uint32_t shared_size;
+};
+static_assert(offsetof(ShaderControlSection, program_size) == 0x6f8);
+static_assert(offsetof(ShaderControlSection, program_start) == 0x708);
+static_assert(offsetof(ShaderControlSection, local_size) == 0x748);
+static_assert(offsetof(ShaderControlSection, shared_size) == 0x754);
+
 }  // namespace nx::nvn

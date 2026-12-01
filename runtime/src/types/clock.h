@@ -36,5 +36,6 @@ static_assert(offsetof(TimeSharedMemory, network) == 0x80);
 struct TimeVal {
     int64_t seconds, microseconds;
 };
+static_assert(sizeof(TimeVal) == 0x10);
 
 }  // namespace nx

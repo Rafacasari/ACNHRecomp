@@ -78,6 +78,15 @@ struct NetworkConfig {
     uint8_t _reserved_16[0xa];
 };
 
+// What Scan looks for
+struct ScanFilter {
+    IntentId intent_id;
+    uint8_t _unk_10[0x10];
+    uint32_t network_type;  // 2: ldn
+    uint8_t _unk_24[0x38];
+    uint32_t flags;  // what to match; the game sends 0x4, 0x5, 0x24 or 0x25
+};
+
 struct SecurityConfig {
     uint16_t security_mode;
     uint16_t passphrase_size;
@@ -114,6 +123,9 @@ static_assert(offsetof(NetworkInfo, ldn) == 0x50);
 static_assert(sizeof(NetworkInfo) == 0x480);
 static_assert(offsetof(NetworkConfig, local_communication_version) == 0x14);
 static_assert(sizeof(NetworkConfig) == 0x20);
+static_assert(offsetof(ScanFilter, network_type) == 0x20);
+static_assert(offsetof(ScanFilter, flags) == 0x5c);
+static_assert(sizeof(ScanFilter) == 0x60);
 static_assert(sizeof(SecurityConfig) == 0x44);
 static_assert(sizeof(UserConfig) == 0x30);
 static_assert(sizeof(SecurityParameter) == 0x20);
